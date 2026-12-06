@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  isCreatorUsername,
   midiToLabel,
   SYNTH_SCALE_NOTES,
   type AuthUser,
@@ -60,6 +61,7 @@ export default function App() {
     latestSnapshotRef,
     updateUserName,
     setHoveredCell,
+    setPeerSupporter,
     setSelectedTrackAwareness,
     toggleStep,
     setStepNote,
@@ -144,6 +146,10 @@ export default function App() {
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
 
   const schedulerRef = useRef<LookaheadScheduler | null>(null);
+
+  useEffect(() => {
+    setPeerSupporter(Boolean(authUser?.isSupporter));
+  }, [authUser, setPeerSupporter]);
 
   useEffect(() => {
     if (theme === 'tape' || !authUser?.isSupporter) {
@@ -252,7 +258,10 @@ export default function App() {
     void fetch('/api/auth/me')
       .then((r) => r.json())
       .then((d: { user: AuthUser | null }) => {
-        if (d.user) setAuthUser(d.user);
+        if (d.user) {
+          setAuthUser(d.user);
+          updateUserName(d.user.username);
+        }
       })
       .catch(() => {});
 
@@ -766,7 +775,13 @@ export default function App() {
             {authUser ? (
               <button
                 type="button"
-                className="hw-btn small play-active"
+                className={`hw-btn small ${
+                  isCreatorUsername(authUser.username)
+                    ? 'creator-nameplate'
+                    : authUser.isSupporter
+                      ? 'supporter-nameplate'
+                      : 'play-active'
+                }`}
                 onClick={() => {
                   playWalkmanClick('soft');
                   setDeleteError(null);
@@ -775,7 +790,7 @@ export default function App() {
                 }}
                 title="Account settings, sign out, or delete account"
               >
-                @{authUser.username} ▾
+                {isCreatorUsername(authUser.username) ? '★ ' : ''}@{authUser.username} ▾
               </button>
             ) : (
               <button
@@ -980,7 +995,16 @@ export default function App() {
       {/* Peers & Shortcuts Bar */}
       <div className="peers-strip">
         <div className="peer-list">
-          <div className="peer-tag" title="Your handle in this room (click to edit)">
+          <div
+            className={`peer-tag ${
+              authUser && isCreatorUsername(authUser.username)
+                ? 'creator-nameplate'
+                : authUser?.isSupporter
+                  ? 'supporter-nameplate'
+                  : ''
+            }`}
+            title="Your handle in this room (click to edit)"
+          >
             <span className="peer-swatch" style={{ background: userProfile.color }} />
             <input
               className="peer-name-input"
@@ -988,14 +1012,27 @@ export default function App() {
               onChange={(e) => updateUserName(e.target.value)}
               aria-label="Your producer handle"
             />
-            <span style={{ color: 'var(--ink-muted)' }}>(you)</span>
+            <span style={{ opacity: 0.75 }}>
+              {authUser && isCreatorUsername(authUser.username) ? '(creator)' : '(you)'}
+            </span>
           </div>
-          {peers.map((p) => (
-            <div key={p.clientId} className="peer-tag">
-              <span className="peer-swatch" style={{ background: p.color }} />
-              <span>{p.name}</span>
-            </div>
-          ))}
+          {peers.map((p) => {
+            const peerClass =
+              p.isSupporter && isCreatorUsername(p.name)
+                ? 'creator-nameplate'
+                : p.isSupporter
+                  ? 'supporter-nameplate'
+                  : '';
+            return (
+              <div key={p.clientId} className={`peer-tag ${peerClass}`}>
+                <span className="peer-swatch" style={{ background: p.color }} />
+                <span>
+                  {p.isSupporter && isCreatorUsername(p.name) ? '★ ' : ''}
+                  {p.name}
+                </span>
+              </div>
+            );
+          })}
         </div>
         <div className="shortcut-hint">
           SPACE: play/stop · DRAW BEAT: paint skulls/notes · RIGHT-CLICK synth pad: change note · CTRL+Z: personal undo
@@ -1537,7 +1574,19 @@ export default function App() {
                   <div key={beat.id} className="snap-card">
                     <div className="snap-card-title">{beat.title}</div>
                     <div className="snap-card-meta">
-                      by @{beat.authorName} · {beat.bpm} BPM · {beat.stepCount} steps · ♥ {beat.likes}
+                      by{' '}
+                      <span
+                        className={
+                          isCreatorUsername(beat.authorName)
+                            ? 'creator-nameplate creator-text'
+                            : beat.authorIsSupporter
+                              ? 'supporter-nameplate supporter-text'
+                              : ''
+                        }
+                      >
+                        @{beat.authorName}
+                      </span>{' '}
+                      · {beat.bpm} BPM · {beat.stepCount} steps · ♥ {beat.likes}
                     </div>
                     <div className="snap-card-actions">
                       <button
@@ -1793,7 +1842,16 @@ export default function App() {
                 donations.map((d) => (
                   <div key={d.id} className="snap-card">
                     <div className="snap-card-title">
-                      @{d.username} · {d.currency} {d.amount.toFixed(2)}
+                      <span
+                        className={
+                          isCreatorUsername(d.username)
+                            ? 'creator-nameplate creator-text'
+                            : 'supporter-nameplate supporter-text'
+                        }
+                      >
+                        @{d.username}
+                      </span>{' '}
+                      · {d.currency} {d.amount.toFixed(2)}
                     </div>
                     {d.message && <div className="snap-card-meta">"{d.message}"</div>}
                     <div className="snap-card-meta">

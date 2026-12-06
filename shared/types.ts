@@ -51,8 +51,13 @@ export interface PeerAwareness {
   clientId: number;
   name: string;
   color: string;
+  isSupporter?: boolean;
   hoveredCell: { trackId: string; step: number } | null;
   selectedTrackId: string | null;
+}
+
+export function isCreatorUsername(name: string): boolean {
+  return name.trim().toLowerCase() === 'mcmusicman';
 }
 
 export interface AuthUser {
@@ -76,6 +81,7 @@ export interface PublishedBeatMeta {
   slug: string;
   title: string;
   authorName: string;
+  authorIsSupporter?: boolean;
   bpm: number;
   stepCount: number;
   likes: number;

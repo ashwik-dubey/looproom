@@ -137,6 +137,7 @@ export function useLoopRoom(roomId: string) {
     awareness.setLocalState({
       name: userProfile.name,
       color: userProfile.color,
+      isSupporter: false,
       hoveredCell: null,
       selectedTrackId: 'lead',
     });
@@ -149,6 +150,7 @@ export function useLoopRoom(roomId: string) {
           clientId,
           name: String(state.name ?? 'Peer'),
           color: String(state.color ?? '#E85D1A'),
+          isSupporter: Boolean(state.isSupporter),
           hoveredCell: state.hoveredCell ?? null,
           selectedTrackId: state.selectedTrackId ?? null,
         });
@@ -284,6 +286,10 @@ export function useLoopRoom(roomId: string) {
 
   const setHoveredCell = useCallback((cell: { trackId: string; step: number } | null) => {
     awarenessRef.current?.setLocalStateField('hoveredCell', cell);
+  }, []);
+
+  const setPeerSupporter = useCallback((isSupporter: boolean) => {
+    awarenessRef.current?.setLocalStateField('isSupporter', isSupporter);
   }, []);
 
   const setSelectedTrackAwareness = useCallback((trackId: string | null) => {
@@ -510,6 +516,7 @@ export function useLoopRoom(roomId: string) {
     latestSnapshotRef,
     updateUserName,
     setHoveredCell,
+    setPeerSupporter,
     setSelectedTrackAwareness,
     toggleStep,
     setStepNote,

@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createClient, type Client, type InValue } from '@libsql/client';
-import type {
-  AuthUser,
-  DonationRecord,
-  PublishedBeatMeta,
-  SnapshotMeta,
+import {
+  isCreatorUsername,
+  type AuthUser,
+  type DonationRecord,
+  type PublishedBeatMeta,
+  type SnapshotMeta,
 } from '../shared/types.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
@@ -218,11 +219,12 @@ export class RoomStore {
 
   async createUser(id: string, username: string, passwordHash: string): Promise<AuthUser> {
     const createdAt = Date.now();
+    const isCreator = isCreatorUsername(username);
     await this.run(
-      'INSERT INTO users (id, username, password_hash, is_supporter, created_at) VALUES (?, ?, ?, 0, ?)',
-      [id, username, passwordHash, createdAt],
+      'INSERT INTO users (id, username, password_hash, is_supporter, created_at) VALUES (?, ?, ?, ?, ?)',
+      [id, username, passwordHash, isCreator ? 1 : 0, createdAt],
     );
-    return { id, username, isSupporter: false, createdAt };
+    return { id, username, isSupporter: isCreator, createdAt };
   }
 
   async findUserByUsername(username: string): Promise<StoredUserRow | null> {
@@ -266,7 +268,7 @@ export class RoomStore {
       ? {
           id: row.id,
           username: row.username,
-          isSupporter: Boolean(row.is_supporter),
+          isSupporter: Boolean(row.is_supporter) || isCreatorUsername(row.username),
           createdAt: Number(row.created_at),
         }
       : null;
@@ -353,14 +355,16 @@ export class RoomStore {
       slug: string;
       title: string;
       author_name: string;
+      is_supporter: number | null;
       bpm: number;
       step_count: number;
       likes: number;
       created_at: number;
     }>(
-      `SELECT id, slug, title, author_name, bpm, step_count, likes, created_at
-       FROM published_beats
-       ORDER BY created_at DESC
+      `SELECT pb.id, pb.slug, pb.title, pb.author_name, u.is_supporter, pb.bpm, pb.step_count, pb.likes, pb.created_at
+       FROM published_beats pb
+       LEFT JOIN users u ON u.id = pb.author_id
+       ORDER BY pb.created_at DESC
        LIMIT ?`,
       [limit],
     );
@@ -370,6 +374,7 @@ export class RoomStore {
       slug: r.slug,
       title: r.title,
       authorName: r.author_name,
+      authorIsSupporter: Boolean(r.is_supporter) || isCreatorUsername(r.author_name),
       bpm: Number(r.bpm),
       stepCount: Number(r.step_count),
       likes: Number(r.likes),

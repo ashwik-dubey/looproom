@@ -1417,3 +1417,81 @@ select {
     gap: 6px;
   }
 }
+
+/* Creator (McMusicMan) 8-bit Slow Golden Shine & Donator Galaxy Nameplates */
+@keyframes bit8-gold-shine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes galaxy-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.creator-nameplate {
+  background: linear-gradient(
+    90deg,
+    #d49b1a 0%,
+    #f5c542 25%,
+    #fff4a3 45%,
+    #f5c542 65%,
+    #d49b1a 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: bit8-gold-shine 4s steps(8, end) infinite;
+  color: #1f1602 !important;
+  border-color: #8f6200 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 0 #7a5300 !important;
+}
+
+.creator-nameplate:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.supporter-nameplate {
+  background: linear-gradient(
+    115deg,
+    #160d30 0%,
+    #3d1d73 32%,
+    #80348c 55%,
+    #1f5387 82%,
+    #160d30 100%
+  ) !important;
+  background-size: 220% 100% !important;
+  animation: galaxy-drift 6s ease infinite;
+  color: #f3ecff !important;
+  border-color: #5e389e !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 0 #100824 !important;
+}
+
+.supporter-nameplate:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.creator-text {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid #8f6200;
+}
+
+.supporter-text {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid #5e389e;
+}

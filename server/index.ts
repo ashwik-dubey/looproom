@@ -13,6 +13,7 @@ import {
   restoreSnapshotIntoDoc,
   seedDefaultRoom,
 } from '../shared/yjsSchema.ts';
+import { isCreatorUsername } from '../shared/types.ts';
 import { validatePassword, validateUsername } from '../shared/validation.ts';
 import { RoomStore } from './store.ts';
 
@@ -88,11 +89,12 @@ function isOriginAllowed(req: http.IncomingMessage): boolean {
     const fwdHost = req.headers['x-forwarded-host'];
     if (typeof fwdHost === 'string' && parsed.host === fwdHost) return true;
 
-    // Allow local dev proxy (e.g. Vite on localhost:5173 -> API on localhost:3001)
+    // Allow local dev proxy (Vite on localhost:5173 or laptop LAN IP -> API on localhost:3001)
     const hostNameOnly = host.split(':')[0];
     const isLocalHost = hostNameOnly === 'localhost' || hostNameOnly === '127.0.0.1';
-    const isLocalOrigin = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
-    if (isLocalHost && isLocalOrigin) return true;
+    if (isLocalHost && process.env.NODE_ENV !== 'production') {
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    }
 
     const extra = (process.env.ALLOWED_ORIGINS ?? '')
       .split(',')
@@ -472,7 +474,7 @@ const server = http.createServer(async (req, res) => {
         user: {
           id: found.id,
           username: found.username,
-          isSupporter: Boolean(found.is_supporter),
+          isSupporter: Boolean(found.is_supporter) || isCreatorUsername(found.username),
           createdAt: found.created_at,
         },
       });
