@@ -123,6 +123,7 @@ export default function App() {
   // Aternos-style 10-second unskippable Adblock Notice (skipped for Supporters)
   const [adblockModalOpen, setAdblockModalOpen] = useState(false);
   const [adblockCountdown, setAdblockCountdown] = useState(10);
+  const [rotateDismissed, setRotateDismissed] = useState(false);
 
   const requireAuth = useCallback(
     (reason: string, onAuthed: () => void) => {
@@ -1988,6 +1989,44 @@ export default function App() {
           onChangeTab={(t) => setLegalTab(t)}
           onClose={() => setLegalTab(null)}
         />
+      )}
+
+      {/* Mobile Portrait Rotate-to-Landscape Prompt */}
+      {!rotateDismissed && (
+        <div className="rotate-overlay" role="dialog" aria-label="Rotate phone to landscape">
+          <div className="rotate-card">
+            <h2 style={{ margin: 0, fontSize: 15 }}>ROTATE PHONE HORIZONTAL</h2>
+            <div className="snap-card-meta" style={{ fontSize: 12, color: 'var(--ink)' }}>
+              Turn your phone sideways (landscape) to fit the entire LoopRoom sequencer &amp; Draw
+              Beat studio on one screen.
+            </div>
+            <button
+              type="button"
+              className="hw-btn accent"
+              onClick={async () => {
+                try {
+                  await document.documentElement.requestFullscreen();
+                  const orient = screen.orientation as unknown as {
+                    lock?: (mode: string) => Promise<void>;
+                  };
+                  await orient?.lock?.('landscape');
+                } catch {
+                  // Browser may disallow orientation lock without fullscreen support
+                }
+                setRotateDismissed(true);
+              }}
+            >
+              FULLSCREEN LANDSCAPE
+            </button>
+            <button
+              type="button"
+              className="hw-btn small"
+              onClick={() => setRotateDismissed(true)}
+            >
+              CONTINUE IN PORTRAIT
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

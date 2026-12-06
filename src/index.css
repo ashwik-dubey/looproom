@@ -921,6 +921,7 @@ select {
 .piano-cells {
   display: grid;
   gap: 2px;
+  touch-action: none;
 }
 
 .piano-cell {
@@ -1297,4 +1298,122 @@ select {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* Mobile Landscape Fit & Portrait Rotate Prompt */
+.rotate-overlay {
+  display: none;
+}
+
+@media (max-width: 767px) and (orientation: portrait) and (pointer: coarse) {
+  .rotate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(28, 27, 26, 0.92);
+    color: #f4f0e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .rotate-card {
+    background: var(--panel);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-top: 5px solid var(--walkman-blue);
+    border-radius: 3px;
+    padding: 18px;
+    max-width: 340px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 960px) and (orientation: landscape), (max-height: 520px) {
+  .studio-shell {
+    padding: 6px 8px 12px;
+    gap: 6px;
+  }
+
+  .transport-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .transport-row {
+    gap: 6px;
+  }
+
+  .transport-row + .transport-row {
+    padding-top: 6px;
+  }
+
+  .hw-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .hw-btn.small {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .quick-beats-bar,
+  .peers-strip,
+  .sequencer-deck,
+  .piano-deck,
+  .synth-deck {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .shortcut-hint {
+    display: none;
+  }
+
+  .seq-grid-wrap,
+  .piano-grid-wrap {
+    min-width: 100%;
+  }
+
+  .seq-ruler,
+  .track-row {
+    grid-template-columns: 186px 1fr;
+    gap: 6px;
+  }
+
+  .track-title {
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vol-slider {
+    width: 34px;
+  }
+
+  .mini-toggle {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+
+  .step-pad {
+    height: 28px;
+  }
+
+  .piano-cell,
+  .piano-key-btn {
+    height: 18px;
+    font-size: 9px;
+  }
+
+  .synth-params-grid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 6px;
+  }
 }
